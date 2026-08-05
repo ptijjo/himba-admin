@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { ACCESS_COOKIE } from "@/lib/auth/cookies";
 
-const PUBLIC_PATHS = ["/login", "/api/auth/clear"];
+const PUBLIC_PATHS = ["/login", "/api/auth/clear", "/api/health"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
