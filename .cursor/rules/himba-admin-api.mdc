@@ -1,0 +1,40 @@
+---
+description: Contrat himba-api pour le BFF admin et dettes endpoints
+globs: lib/api/**/*,app/api/**/*,**/actions/**/*
+alwaysApply: false
+---
+
+# Himba Admin — API
+
+## Client
+
+- Un seul client typé : `lib/api/client.ts` (base URL = `HIMBA_API_URL`, Bearer depuis cookie)
+- 401 → logout / clear cookies ; 403 → page refus d’accès
+- **Ne pas inventer** d’endpoints : si manquant, documenter la dette API avant l’UI complète
+- Remplacer à terme la page HTML `GET /moderation/security` par ce dashboard
+
+## Endpoints ADMIN existants
+
+| Domaine | Méthode | Route |
+|---------|---------|-------|
+| Signalements | GET | `/moderation/reports` |
+| Signalements | PATCH | `/moderation/reports/:id` |
+| Login attempts | GET | `/moderation/login-attempts` |
+| Locks Redis | GET | `/moderation/login-locks` |
+| Unlock | POST | `/moderation/login-unlock` |
+| Utilisateurs | GET | `/moderation/users` |
+| Utilisateurs | PATCH | `/moderation/users/:id` |
+| Utilisateurs | DELETE | `/moderation/users/:id` |
+| Ventes stats | GET | `/moderation/sales/stats` |
+| Auth | POST | `/auth/login` |
+
+## Règles métier
+
+- Comptes `ADMIN` (seeder) : lecture seule — pas de PATCH/DELETE
+- Pas de promotion `role: ADMIN` depuis le back-office
+
+## Dettes API
+
+- Connexions/jour et temps passé (agrégats sessions Redis / `PlayEvent`)
+
+Quand tu touches ces domaines côté admin : d’abord étendre himba-api, puis brancher l’UI.

@@ -1,0 +1,32 @@
+---
+description: Vocabulaire métier Himba (signalements, locks vs ban, rôles)
+alwaysApply: true
+---
+
+# Himba Admin — Domaine
+
+## Rôles
+
+- `LISTENER` | `ARTIST` | `ADMIN` — **seul ADMIN** dans ce back-office (compte seeder API)
+
+## Signalements (`Report`)
+
+- Statuts : `OPEN` → `REVIEWING` → `RESOLVED` | `DISMISSED`
+- Cibles : `TRACK` | `ARTIST` | `USER`
+- Motifs : `INAPPROPRIATE_CONTENT` | `FRAUD_SCAM` | `IMPERSONATION` | `SPAM` | `COPYRIGHT` | `OTHER`
+- Labels UI en français (ex. « Ouvert », « En revue », « Résolu », « Rejeté »)
+
+## Locks ≠ ban
+
+| Concept | Mécanisme | Action admin |
+|---------|-----------|--------------|
+| **Lock** | Redis brute-force login | `POST /moderation/login-unlock` |
+| **Ban** | `UserStatus.BANNED` | dette API — pas confondre avec un lock |
+
+## Login attempts
+
+- Raisons typiques : `SUCCESS` | `INVALID_CREDENTIALS` | `LOCKED` | `BANNED` | `EMAIL_UNVERIFIED`
+
+## Langue
+
+- Toute UI et messages utilisateur en **français**

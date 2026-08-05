@@ -1,0 +1,96 @@
+import { apiFetch } from "@/lib/api/client";
+import type {
+  AdminUserItem,
+  CursorPage,
+  LoginAttemptItem,
+  LoginLockItem,
+  ReportItem,
+  ReportStatus,
+  SalesStats,
+  UserRole,
+  UserStatus,
+} from "@/lib/api/types";
+
+export function listReports(params?: { cursor?: string; limit?: number }) {
+  const q = new URLSearchParams();
+  if (params?.cursor) q.set("cursor", params.cursor);
+  if (params?.limit) q.set("limit", String(params.limit));
+  const qs = q.toString();
+  return apiFetch<CursorPage<ReportItem>>(
+    `/moderation/reports${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export function updateReportStatus(id: string, status: ReportStatus) {
+  return apiFetch<ReportItem>(`/moderation/reports/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+}
+
+export function listLoginAttempts(params?: {
+  cursor?: string;
+  limit?: number;
+  success?: boolean;
+  login?: string;
+}) {
+  const q = new URLSearchParams();
+  if (params?.cursor) q.set("cursor", params.cursor);
+  if (params?.limit) q.set("limit", String(params.limit));
+  if (params?.success !== undefined) q.set("success", String(params.success));
+  if (params?.login) q.set("login", params.login);
+  const qs = q.toString();
+  return apiFetch<CursorPage<LoginAttemptItem>>(
+    `/moderation/login-attempts${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export function listLoginLocks() {
+  return apiFetch<{ locks: LoginLockItem[] }>("/moderation/login-locks");
+}
+
+export function unlockLogin(login: string) {
+  return apiFetch<{ message: string }>("/moderation/login-unlock", {
+    method: "POST",
+    body: JSON.stringify({ login }),
+  });
+}
+
+export function listUsers(params?: {
+  cursor?: string;
+  limit?: number;
+  q?: string;
+  role?: UserRole;
+  status?: UserStatus;
+}) {
+  const q = new URLSearchParams();
+  if (params?.cursor) q.set("cursor", params.cursor);
+  if (params?.limit) q.set("limit", String(params.limit));
+  if (params?.q) q.set("q", params.q);
+  if (params?.role) q.set("role", params.role);
+  if (params?.status) q.set("status", params.status);
+  const qs = q.toString();
+  return apiFetch<CursorPage<AdminUserItem>>(
+    `/moderation/users${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export function updateUser(
+  id: string,
+  data: { status?: UserStatus; role?: Exclude<UserRole, "ADMIN"> },
+) {
+  return apiFetch<AdminUserItem>(`/moderation/users/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteUser(id: string) {
+  return apiFetch<{ message: string }>(`/moderation/users/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export function getSalesStats() {
+  return apiFetch<SalesStats>("/moderation/sales/stats");
+}

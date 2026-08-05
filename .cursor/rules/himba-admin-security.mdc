@@ -1,0 +1,37 @@
+---
+description: Sécurité admin — seul le compte ADMIN seeder, cookies httpOnly, secrets
+alwaysApply: true
+---
+
+# Himba Admin — Sécurité
+
+## Accès
+
+- **Seul** `UserRole.ADMIN` (compte seedé via `SEEDER_*` dans le `.env` de **himba-api**) accède au dashboard
+- Refuser `LISTENER` / `ARTIST` même avec un JWT valide
+- Pas de rôle `MODERATOR` ; pas de création d’admins depuis l’UI
+
+## Auth BFF (obligatoire)
+
+```
+// ❌ BAD — JWT côté client
+localStorage.setItem('token', accessToken)
+
+// ✅ GOOD — cookie httpOnly via Route Handler / Server Action
+cookies().set('access_token', token, { httpOnly: true, secure: true, sameSite: 'lax' })
+```
+
+- Login : formulaire → appeler `POST /auth/login` himba-api → vérifier `role === ADMIN` → set cookies
+- `proxy.ts` protège les routes (cookie access) ; `requireAdmin()` vérifie `role === ADMIN` via `/users/me`
+- Rediriger vers `/login` si absent / non-ADMIN
+- Appels `/moderation/*` **uniquement serveur** (RSC, Route Handlers, Server Actions) avec Bearer lu depuis le cookie
+
+## Secrets
+
+- **Interdit** : `SEEDER_EMAIL`, `SEEDER_PASSWORD`, `SEEDER_USERNAME` ou secrets API dans himba-admin / `NEXT_PUBLIC_*`
+- Env admin autorisée : `HIMBA_API_URL` (server-only)
+- Ne jamais logger mots de passe ou tokens
+
+## Actions sensibles
+
+- Unlock, ban/unban, dismiss/resolve report : **toujours** un `ConfirmDialog` avant exécution

@@ -1,0 +1,34 @@
+---
+description: UI shadcn, composants réutilisables et accessibilité dashboard
+globs: "**/*.{tsx,css}"
+alwaysApply: false
+---
+
+# Himba Admin — UI
+
+## shadcn
+
+- Ajouter via `npx shadcn@latest add …` ; primitives dans `components/ui/` uniquement
+- Pas de lib UI concurrente (MUI, Ant, Chakra, …)
+- Préférer un primitive shadcn existant aux styles inline ad hoc
+
+## Composants réutilisables (`components/`)
+
+| Composant | Rôle |
+|-----------|------|
+| `PageHeader` | titre + description + actions |
+| `DataTable` | listes paginées / filtrables |
+| `StatCard` | KPI dashboard |
+| `StatusBadge` | statuts report / user / lock |
+| `ConfirmDialog` | actions destructrices |
+| `EmptyState` | listes vides |
+| `DateRangeFilter` | filtres période |
+
+Charts (connexions/jour, temps passé) : wrappers isolés dans `components/charts/` (ex. Recharts).
+
+## Patterns
+
+- Densité admin OK (tables, filtres) — exception aux règles landing marketing
+- Un job par page : un titre, une action primaire claire
+- États loading / error / empty **explicites** ; labels et focus clavier
+- Client Components (`"use client"`) seulement pour interactivité ; data fetching serveur par défaut

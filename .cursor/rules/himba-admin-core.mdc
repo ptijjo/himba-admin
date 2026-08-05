@@ -1,0 +1,34 @@
+---
+description: Stack, structure dossiers et découpage composants Himba Admin
+alwaysApply: true
+---
+
+# Himba Admin — Core
+
+## Stack
+
+- Next.js App Router + TypeScript strict + Tailwind 4 + shadcn (`base-nova`)
+- UI en français
+- Avant toute API Next.js non familière : lire `node_modules/next/dist/docs/`
+- himba-admin = **BFF client** de himba-api — **pas** de Prisma / DB locale
+
+## Structure cible
+
+```
+app/(auth)/login/
+app/(dashboard)/          # signalements, login-attempts, locks, users, ventes, analytics
+components/ui/            # shadcn uniquement
+components/{domain}/      # métier réutilisable (reports, auth, charts, …)
+lib/api/                  # clients serveur → himba-api
+lib/auth/                 # session cookies
+```
+
+## Découpage
+
+- Pages minces : `page.tsx` orchestre, ne contient pas la logique métier
+- Flux : page → section → composant → hook / server action
+- Extraire dès qu’un bloc UI ou une requête est réutilisé ou dépasse ~80 lignes
+
+## Imports
+
+- Imports en tête de fichier uniquement (pas d’imports inline)
