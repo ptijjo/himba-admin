@@ -5,6 +5,7 @@ import type {
   LoginAttemptItem,
   LoginLockItem,
   ReportItem,
+  ReportSanction,
   ReportStatus,
   SalesStats,
   UserRole,
@@ -24,13 +25,16 @@ export function listReports(params?: { cursor?: string; limit?: number }) {
 export function updateReportStatus(
   id: string,
   status: ReportStatus,
-  moderatorNote?: string,
+  options?: { moderatorNote?: string; sanction?: ReportSanction },
 ) {
   return apiFetch<ReportItem>(`/moderation/reports/${id}`, {
     method: "PATCH",
     body: JSON.stringify({
       status,
-      ...(moderatorNote ? { moderatorNote } : {}),
+      ...(options?.moderatorNote
+        ? { moderatorNote: options.moderatorNote }
+        : {}),
+      ...(options?.sanction ? { sanction: options.sanction } : {}),
     }),
   });
 }

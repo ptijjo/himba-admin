@@ -8,7 +8,7 @@ import {
   updateReportStatus,
   updateUser,
 } from "@/lib/api/moderation";
-import type { ReportStatus, UserRole, UserStatus } from "@/lib/api/types";
+import type { ReportSanction, ReportStatus, UserRole, UserStatus } from "@/lib/api/types";
 
 export type ActionResult = {
   ok: boolean;
@@ -18,10 +18,10 @@ export type ActionResult = {
 export async function updateReportStatusAction(
   id: string,
   status: ReportStatus,
-  moderatorNote?: string,
+  options?: { moderatorNote?: string; sanction?: ReportSanction },
 ): Promise<ActionResult> {
   try {
-    await updateReportStatus(id, status, moderatorNote);
+    await updateReportStatus(id, status, options);
     revalidatePath("/signalements");
     return { ok: true };
   } catch (e) {

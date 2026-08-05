@@ -11,31 +11,44 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { ReportItem, ReportStatus } from "@/lib/api/types";
+import type { ReportItem, ReportSanction, ReportStatus } from "@/lib/api/types";
 import {
   REPORT_REASON_LABELS,
+  REPORT_SANCTION_LABELS,
   REPORT_TARGET_LABELS,
 } from "@/lib/domain/labels";
+
+const SANCTION_OPTIONS = (
+  Object.keys(REPORT_SANCTION_LABELS) as ReportSanction[]
+).map((value) => ({
+  value,
+  label: REPORT_SANCTION_LABELS[value],
+}));
 
 const NEXT_ACTIONS: {
   status: ReportStatus;
   label: string;
   confirm: string;
+  withSanction?: boolean;
 }[] = [
   {
     status: "REVIEWING",
     label: "En revue",
-    confirm: "Passer ce signalement en revue ?",
+    confirm:
+      "Passer ce signalement en revue ? Le signaleur sera informé dans Actus.",
   },
   {
     status: "RESOLVED",
     label: "Résoudre",
-    confirm: "Marquer ce signalement comme résolu ?",
+    confirm:
+      "Signalement fondé : le signaleur sera remercié, le signalé recevra la sanction choisie.",
+    withSanction: true,
   },
   {
     status: "DISMISSED",
     label: "Rejeter",
-    confirm: "Rejeter ce signalement ?",
+    confirm:
+      "Classer sans suite ? Signaleur et signalé seront informés (aucune sanction).",
   },
 ];
 
@@ -90,7 +103,7 @@ export function ReportsTable({ items }: ReportsTableProps) {
                       <ConfirmDialog
                         key={action.status}
                         title={action.label}
-                        description={`${action.confirm} L’auteur recevra une notification dans Actus.`}
+                        description={action.confirm}
                         triggerLabel={action.label}
                         confirmLabel={action.label}
                         triggerVariant={
@@ -98,10 +111,32 @@ export function ReportsTable({ items }: ReportsTableProps) {
                             ? "destructive"
                             : "outline"
                         }
-                        noteLabel="Message à l’auteur (optionnel)"
-                        notePlaceholder="Ex. Merci, le contenu a été retiré."
-                        onConfirm={(note) =>
-                          updateReportStatusAction(row.id, action.status, note)
+                        selectLabel={
+                          action.withSanction
+                            ? "Sanction pour le signalé"
+                            : undefined
+                        }
+                        selectOptions={
+                          action.withSanction ? SANCTION_OPTIONS : undefined
+                        }
+                        selectRequired={action.withSanction}
+                        noteLabel={
+                          action.withSanction
+                            ? "Détail pour le signalé (optionnel)"
+                            : "Message (optionnel)"
+                        }
+                        notePlaceholder={
+                          action.withSanction
+                            ? "Ex. Récidive — avertissement définitif."
+                            : "Message visible dans Actus"
+                        }
+                        onConfirm={({ note, selectValue }) =>
+                          updateReportStatusAction(row.id, action.status, {
+                            moderatorNote: note,
+                            sanction: action.withSanction
+                              ? (selectValue as ReportSanction)
+                              : undefined,
+                          })
                         }
                       />
                     ),

@@ -1,5 +1,6 @@
 import type {
   ReportReason,
+  ReportSanction,
   ReportStatus,
   ReportTargetType,
   UserRole,
@@ -26,6 +27,13 @@ export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
   SPAM: "Spam",
   COPYRIGHT: "Droits d’auteur",
   OTHER: "Autre",
+};
+
+export const REPORT_SANCTION_LABELS: Record<ReportSanction, string> = {
+  WARNING: "Avertissement",
+  CONTENT_REMOVED: "Contenu retiré / masqué",
+  RESTRICTED: "Accès limité",
+  BANNED: "Compte suspendu",
 };
 
 export const LOGIN_REASON_LABELS: Record<string, string> = {

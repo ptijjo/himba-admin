@@ -14,16 +14,27 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 
+export type ConfirmSelectOption = {
+  value: string;
+  label: string;
+};
+
 type ConfirmDialogProps = {
   title: string;
   description: string;
   confirmLabel?: string;
   triggerLabel: string;
   triggerVariant?: "default" | "outline" | "destructive" | "secondary" | "ghost";
-  /** Champ texte optionnel (ex. message Actus à l’auteur). */
   noteLabel?: string;
   notePlaceholder?: string;
-  onConfirm: (note?: string) => Promise<{ ok: boolean; message?: string }>;
+  /** Select obligatoire si fourni (ex. sanction). */
+  selectLabel?: string;
+  selectOptions?: ConfirmSelectOption[];
+  selectRequired?: boolean;
+  onConfirm: (payload: {
+    note?: string;
+    selectValue?: string;
+  }) => Promise<{ ok: boolean; message?: string }>;
 };
 
 export function ConfirmDialog({
@@ -34,10 +45,16 @@ export function ConfirmDialog({
   triggerVariant = "outline",
   noteLabel,
   notePlaceholder,
+  selectLabel,
+  selectOptions,
+  selectRequired = false,
   onConfirm,
 }: ConfirmDialogProps) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
+  const [selectValue, setSelectValue] = useState(
+    selectOptions?.[0]?.value ?? "",
+  );
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -49,6 +66,7 @@ export function ConfirmDialog({
         if (!next) {
           setNote("");
           setError(null);
+          setSelectValue(selectOptions?.[0]?.value ?? "");
         }
       }}
     >
@@ -62,6 +80,26 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {selectOptions && selectOptions.length > 0 ? (
+          <div className="space-y-2">
+            <Label htmlFor={`select-${triggerLabel}`}>
+              {selectLabel ?? "Choix"}
+            </Label>
+            <select
+              id={`select-${triggerLabel}`}
+              value={selectValue}
+              onChange={(e) => setSelectValue(e.target.value)}
+              disabled={pending}
+              className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {selectOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
         {noteLabel ? (
           <div className="space-y-2">
             <Label htmlFor={`note-${triggerLabel}`}>{noteLabel}</Label>
@@ -96,10 +134,15 @@ export function ConfirmDialog({
             disabled={pending}
             onClick={() => {
               setError(null);
+              if (selectRequired && selectOptions?.length && !selectValue) {
+                setError("Choisis une option");
+                return;
+              }
               startTransition(async () => {
-                const result = await onConfirm(
-                  noteLabel ? note.trim() || undefined : undefined,
-                );
+                const result = await onConfirm({
+                  note: noteLabel ? note.trim() || undefined : undefined,
+                  selectValue: selectOptions?.length ? selectValue : undefined,
+                });
                 if (!result.ok) {
                   setError(result.message ?? "Action impossible");
                   return;

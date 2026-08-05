@@ -22,6 +22,11 @@ export type AuthLoginResponse = {
 
 export type ReportStatus = "OPEN" | "REVIEWING" | "RESOLVED" | "DISMISSED";
 export type ReportTargetType = "TRACK" | "ARTIST" | "USER";
+export type ReportSanction =
+  | "WARNING"
+  | "CONTENT_REMOVED"
+  | "RESTRICTED"
+  | "BANNED";
 export type ReportReason =
   | "INAPPROPRIATE_CONTENT"
   | "FRAUD_SCAM"
