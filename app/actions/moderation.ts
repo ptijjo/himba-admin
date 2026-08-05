@@ -18,9 +18,10 @@ export type ActionResult = {
 export async function updateReportStatusAction(
   id: string,
   status: ReportStatus,
+  moderatorNote?: string,
 ): Promise<ActionResult> {
   try {
-    await updateReportStatus(id, status);
+    await updateReportStatus(id, status, moderatorNote);
     revalidatePath("/signalements");
     return { ok: true };
   } catch (e) {

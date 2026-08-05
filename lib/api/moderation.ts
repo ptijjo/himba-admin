@@ -21,10 +21,17 @@ export function listReports(params?: { cursor?: string; limit?: number }) {
   );
 }
 
-export function updateReportStatus(id: string, status: ReportStatus) {
+export function updateReportStatus(
+  id: string,
+  status: ReportStatus,
+  moderatorNote?: string,
+) {
   return apiFetch<ReportItem>(`/moderation/reports/${id}`, {
     method: "PATCH",
-    body: JSON.stringify({ status }),
+    body: JSON.stringify({
+      status,
+      ...(moderatorNote ? { moderatorNote } : {}),
+    }),
   });
 }
 

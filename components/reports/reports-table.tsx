@@ -90,7 +90,7 @@ export function ReportsTable({ items }: ReportsTableProps) {
                       <ConfirmDialog
                         key={action.status}
                         title={action.label}
-                        description={action.confirm}
+                        description={`${action.confirm} L’auteur recevra une notification dans Actus.`}
                         triggerLabel={action.label}
                         confirmLabel={action.label}
                         triggerVariant={
@@ -98,8 +98,10 @@ export function ReportsTable({ items }: ReportsTableProps) {
                             ? "destructive"
                             : "outline"
                         }
-                        onConfirm={() =>
-                          updateReportStatusAction(row.id, action.status)
+                        noteLabel="Message à l’auteur (optionnel)"
+                        notePlaceholder="Ex. Merci, le contenu a été retiré."
+                        onConfirm={(note) =>
+                          updateReportStatusAction(row.id, action.status, note)
                         }
                       />
                     ),
