@@ -1,4 +1,5 @@
 import type {
+  ContentReviewOutcome,
   ReportReason,
   ReportSanction,
   ReportStatus,
@@ -33,6 +34,18 @@ export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
 export const REPORT_SANCTION_LABELS: Record<ReportSanction, string> = {
   WARNING: "Avertissement",
   CONTENT_REMOVED: "Retrait du contenu (suppression catalogue)",
+  RESTRICTED: "Accès limité",
+  BANNED: "Compte suspendu",
+};
+
+export const CONTENT_REVIEW_OUTCOME_LABELS: Record<
+  ContentReviewOutcome,
+  string
+> = {
+  OK: "Conforme",
+  WARNING: "Avertissement",
+  CONTENT_REMOVED: "Retrait du contenu",
+  COVER_REMOVED: "Retrait de la cover",
   RESTRICTED: "Accès limité",
   BANNED: "Compte suspendu",
 };

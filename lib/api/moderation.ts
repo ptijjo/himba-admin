@@ -2,9 +2,16 @@ import { apiFetch } from "@/lib/api/client";
 import type {
   AdminUserItem,
   AppNotification,
+  ContentReviewItem,
+  ContentReviewOutcome,
+  ContentReviewTargetType,
   CursorPage,
   LoginAttemptItem,
   LoginLockItem,
+  ModerationAlbumDetail,
+  ModerationCoverItem,
+  ModerationTrackDetail,
+  ModerationTrackItem,
   ReportItem,
   ReportSanction,
   ReportStatus,
@@ -136,4 +143,67 @@ export function markAllNotificationsRead() {
   return apiFetch<{ updated: number }>("/notifications/read-all", {
     method: "PATCH",
   });
+}
+
+export function sampleContent(params?: {
+  limit?: number;
+  days?: number;
+  pricing?: "all" | "paid" | "free";
+}) {
+  const q = new URLSearchParams();
+  if (params?.limit) q.set("limit", String(params.limit));
+  if (params?.days) q.set("days", String(params.days));
+  if (params?.pricing) q.set("pricing", params.pricing);
+  const qs = q.toString();
+  return apiFetch<{ items: ModerationTrackItem[]; sampledAt: string }>(
+    `/moderation/content/sample${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export function sampleCovers(params?: {
+  limit?: number;
+  days?: number;
+  kind?: "all" | "track" | "album";
+}) {
+  const q = new URLSearchParams();
+  if (params?.limit) q.set("limit", String(params.limit));
+  if (params?.days) q.set("days", String(params.days));
+  if (params?.kind) q.set("kind", params.kind);
+  const qs = q.toString();
+  return apiFetch<{ items: ModerationCoverItem[]; sampledAt: string }>(
+    `/moderation/content/sample-covers${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export function getModerationTrack(id: string) {
+  return apiFetch<ModerationTrackDetail>(`/moderation/content/tracks/${id}`);
+}
+
+export function getModerationAlbum(id: string) {
+  return apiFetch<ModerationAlbumDetail>(`/moderation/content/albums/${id}`);
+}
+
+export function createContentReview(data: {
+  targetType: ContentReviewTargetType;
+  targetId: string;
+  outcome: ContentReviewOutcome;
+  note?: string;
+}) {
+  return apiFetch<ContentReviewItem>("/moderation/content/reviews", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function listContentReviews(params?: {
+  cursor?: string;
+  limit?: number;
+}) {
+  const q = new URLSearchParams();
+  if (params?.cursor) q.set("cursor", params.cursor);
+  if (params?.limit) q.set("limit", String(params.limit));
+  const qs = q.toString();
+  return apiFetch<CursorPage<ContentReviewItem>>(
+    `/moderation/content/reviews${qs ? `?${qs}` : ""}`,
+  );
 }

@@ -26,9 +26,13 @@ alwaysApply: false
 | Utilisateurs | PATCH | `/moderation/users/:id` |
 | Utilisateurs | DELETE | `/moderation/users/:id` |
 | Ventes stats | GET | `/moderation/sales/stats` |
+| Contrôles | GET | `/moderation/content/sample` |
+| Contrôles | GET | `/moderation/content/tracks/:id` · `/albums/:id` (stream inclus) |
+| Contrôles | GET/POST | `/moderation/content/reviews` |
 | Alertes admin | GET | `/notifications` (fil Actus du compte ADMIN) |
 | Alertes | PATCH | `/notifications/:id/read` · `/notifications/read-all` |
-| Contenu | DELETE | `/tracks/:id` · `/albums/:id` (matérialise `CONTENT_REMOVED`) |
+| Contenu | DELETE | `/tracks/:id` · `/albums/:id` |
+| Stream | GET | `/tracks/:id/stream` — **ADMIN bypass** paywall |
 | Auth | POST | `/auth/login` |
 | Profil | GET | `/users/me` |
 
@@ -39,10 +43,14 @@ alwaysApply: false
 - Cibles report : `TRACK` \| `ALBUM` \| `ARTIST` \| `USER` (sync mobile)
 - Nouveau report → notif `REPORT_CREATED` (`audience: admin`) à tous les ADMIN
 - `CONTENT_REMOVED` (TRACK/ALBUM) : après PATCH résolu, appeler `DELETE /tracks|:albums/:id`
+- Contrôles aléatoires : `ContentReview` ; outcome `OK` / sanctions ; notif artiste hors report
+- Covers : `TRACK_COVER` / `ALBUM_COVER` + `COVER_REMOVED` (titre → null ; album → placeholder)
+- `GET /moderation/content/sample-covers`
 
 ## Dettes API (pas d’endpoint `/moderation` encore)
 
 - Connexions/jour et temps passé (sessions Redis / `PlayEvent`)
 - KYC Stripe artistes (`ArtistKycStatus`) — routes artiste only
+- Scoring IA (branchement futur sur la file Contrôles)
 
 Quand tu touches ces domaines côté admin : d’abord étendre himba-api, puis brancher l’UI.

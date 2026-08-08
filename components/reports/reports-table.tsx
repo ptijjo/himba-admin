@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
+
 import { updateReportStatusAction } from "@/app/actions/moderation";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -98,6 +101,24 @@ export function ReportsTable({ items }: ReportsTableProps) {
               </TableCell>
               <TableCell>
                 <div className="flex flex-wrap justify-end gap-1">
+                  {row.targetType === "TRACK" || row.targetType === "ALBUM" ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      render={
+                        <Link
+                          href={
+                            row.targetType === "TRACK"
+                              ? `/controles?trackId=${row.targetId}`
+                              : `/controles?albumId=${row.targetId}`
+                          }
+                        />
+                      }
+                      nativeButton={false}
+                    >
+                      Écouter
+                    </Button>
+                  ) : null}
                   {NEXT_ACTIONS.filter((a) => a.status !== row.status).map(
                     (action) => (
                       <ConfirmDialog

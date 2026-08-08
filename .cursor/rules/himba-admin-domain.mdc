@@ -22,6 +22,15 @@ alwaysApply: true
 - `CONTENT_REMOVED` sur TRACK/ALBUM : suppression catalogue via `DELETE /tracks|/albums`
 - Labels UI en français (ex. « Ouvert », « En revue », « Résolu », « Rejeté », « Album »)
 
+## Contrôles catalogue (proactifs)
+
+- File **Contrôles** indépendante des signalements (tirage aléatoire + écoute ADMIN)
+- Outcomes : `OK` | `WARNING` | `CONTENT_REMOVED` | `COVER_REMOVED` | `RESTRICTED` | `BANNED`
+- Historique `ContentReview` — un titre/cover marqué OK est moins re-tiré (~14 j)
+- Sanction hors report → notif Actus (`REPORT_SANCTION`) à l’artiste
+- Stream payant : bypass rôle `ADMIN`
+- Covers : tirage dédié ; retrait cover sans supprimer le titre/album
+
 ## Locks ≠ ban
 
 | Concept | Mécanisme | Action admin |

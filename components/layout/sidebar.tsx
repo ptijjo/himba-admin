@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   Flag,
+  Headphones,
   KeyRound,
   LayoutDashboard,
   Lock,
@@ -22,6 +23,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/", label: "Vue d’ensemble", icon: LayoutDashboard },
   { href: "/alertes", label: "Alertes", icon: Bell },
+  { href: "/controles", label: "Contrôles", icon: Headphones },
   { href: "/utilisateurs", label: "Utilisateurs", icon: Users },
   { href: "/ventes", label: "Ventes", icon: ShoppingCart },
   { href: "/signalements", label: "Signalements", icon: Flag },

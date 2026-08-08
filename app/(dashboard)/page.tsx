@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   Bell,
   Flag,
+  Headphones,
   KeyRound,
   Lock,
   ShoppingCart,
@@ -129,6 +130,14 @@ export default async function DashboardHomePage() {
           >
             <Bell className="size-4" />
             Alertes
+          </Button>
+          <Button
+            variant="outline"
+            render={<Link href="/controles" />}
+            nativeButton={false}
+          >
+            <Headphones className="size-4" />
+            Contrôles
           </Button>
           <Button
             variant="outline"

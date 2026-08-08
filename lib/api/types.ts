@@ -142,3 +142,78 @@ export type AppNotification = {
   readAt: string | null;
   createdAt: string;
 };
+
+export type ContentReviewOutcome =
+  | "OK"
+  | "WARNING"
+  | "CONTENT_REMOVED"
+  | "COVER_REMOVED"
+  | "RESTRICTED"
+  | "BANNED";
+
+export type ContentReviewTargetType =
+  | "TRACK"
+  | "ALBUM"
+  | "TRACK_COVER"
+  | "ALBUM_COVER";
+
+export type ModerationTrackItem = {
+  id: string;
+  title: string;
+  genre: string;
+  price: number | null;
+  coverUrl: string | null;
+  durationMs: number | null;
+  createdAt: string;
+  albumId: string | null;
+  album: { id: string; title: string; coverUrl: string } | null;
+  artist: { id: string; displayName: string; userId: string };
+};
+
+export type ModerationTrackDetail = ModerationTrackItem & {
+  ownCoverUrl?: string | null;
+  streamUrl: string;
+  streamExpiresInSeconds: number;
+  recentReviews: ContentReviewItem[];
+};
+
+export type ModerationCoverItem = {
+  targetType: "TRACK_COVER" | "ALBUM_COVER";
+  targetId: string;
+  title: string;
+  coverUrl: string;
+  createdAt: string;
+  artist: { id: string; displayName: string; userId: string };
+};
+
+export type ModerationAlbumDetail = {
+  id: string;
+  title: string;
+  description: string | null;
+  coverUrl: string;
+  price: number | null;
+  createdAt: string;
+  artist: { id: string; displayName: string; userId: string };
+  tracks: Array<{
+    id: string;
+    title: string;
+    genre: string;
+    price: number | null;
+    coverUrl: string | null;
+    durationMs: number | null;
+    createdAt: string;
+    streamUrl: string;
+    streamExpiresInSeconds: number;
+  }>;
+};
+
+export type ContentReviewItem = {
+  id: string;
+  targetType: ContentReviewTargetType;
+  targetId: string;
+  reviewerId: string;
+  outcome: ContentReviewOutcome;
+  note: string | null;
+  createdAt: string;
+  reviewer: { id: string; username: string };
+};

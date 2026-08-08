@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  createContentReview,
   deleteAlbum,
   deleteTrack,
   deleteUser,
@@ -13,6 +14,8 @@ import {
   updateUser,
 } from "@/lib/api/moderation";
 import type {
+  ContentReviewOutcome,
+  ContentReviewTargetType,
   ReportItem,
   ReportSanction,
   ReportStatus,
@@ -169,6 +172,26 @@ export async function markAllNotificationsReadAction(): Promise<ActionResult> {
     return {
       ok: false,
       message: e instanceof Error ? e.message : "Action impossible",
+    };
+  }
+}
+
+export async function createContentReviewAction(input: {
+  targetType: ContentReviewTargetType;
+  targetId: string;
+  outcome: ContentReviewOutcome;
+  note?: string;
+}): Promise<ActionResult> {
+  try {
+    await createContentReview(input);
+    revalidatePath("/controles");
+    revalidatePath("/signalements");
+    revalidatePath("/utilisateurs");
+    return { ok: true };
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof Error ? e.message : "Contrôle impossible",
     };
   }
 }
