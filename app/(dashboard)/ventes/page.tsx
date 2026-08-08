@@ -2,6 +2,9 @@ import { ShoppingCart } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { SalesChart } from "@/components/charts/sales-chart";
+import { SalesTable } from "@/components/sales/sales-table";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Pagination } from "@/components/shared/pagination";
 import { StatCard } from "@/components/shared/stat-card";
 import {
   Card,
@@ -10,7 +13,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getSalesStats } from "@/lib/api/moderation";
+import { getSalesStats, listSales } from "@/lib/api/moderation";
+import { PAGE_SIZE, parsePageParam, withPage } from "@/lib/navigation";
 
 function formatEuro(amount: number): string {
   return new Intl.NumberFormat("fr-FR", {
@@ -19,8 +23,18 @@ function formatEuro(amount: number): string {
   }).format(amount);
 }
 
-export default async function VentesPage() {
-  const stats = await getSalesStats();
+type PageProps = {
+  searchParams: Promise<{ page?: string }>;
+};
+
+export default async function VentesPage({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const page = parsePageParam(params.page);
+
+  const [stats, sales] = await Promise.all([
+    getSalesStats(),
+    listSales({ page, limit: PAGE_SIZE }),
+  ]);
 
   return (
     <div>
@@ -49,6 +63,28 @@ export default async function VentesPage() {
           icon={ShoppingCart}
         />
       </div>
+
+      <section className="mb-8 space-y-3">
+        <h2 className="text-sm font-medium">Dernières ventes</h2>
+        {sales.items.length === 0 ? (
+          <EmptyState
+            icon={ShoppingCart}
+            title="Aucune vente"
+            description="Aucun achat enregistré pour le moment."
+          />
+        ) : (
+          <>
+            <SalesTable items={sales.items} />
+            <Pagination
+              page={sales.page}
+              totalPages={sales.totalPages}
+              total={sales.total}
+              prevHref={withPage("/ventes", {}, sales.page - 1)}
+              nextHref={withPage("/ventes", {}, sales.page + 1)}
+            />
+          </>
+        )}
+      </section>
 
       <div className="grid gap-4">
         <Card className="shadow-none">
@@ -82,9 +118,7 @@ export default async function VentesPage() {
         <Card className="shadow-none">
           <CardHeader>
             <CardTitle>12 derniers mois</CardTitle>
-            <CardDescription>
-              Tendance mensuelle des ventes
-            </CardDescription>
+            <CardDescription>Tendance mensuelle des ventes</CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <div className="min-w-[280px]">

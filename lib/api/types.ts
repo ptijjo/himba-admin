@@ -53,6 +53,14 @@ export type CursorPage<T> = {
   nextCursor: string | null;
 };
 
+export type PageResult<T> = {
+  items: T[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
 export type LoginAttemptItem = {
   id: string;
   userId: string | null;
@@ -107,6 +115,17 @@ export type SalesStats = {
     weekly: SalesPoint[];
     monthly: SalesPoint[];
   };
+};
+
+export type SaleListItem = {
+  id: string;
+  kind: "TRACK" | "ALBUM";
+  amount: number;
+  createdAt: string;
+  buyer: { id: string; username: string; email: string };
+  productId: string;
+  productTitle: string;
+  artistName: string;
 };
 
 export type NotificationType =

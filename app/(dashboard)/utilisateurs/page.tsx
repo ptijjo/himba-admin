@@ -2,16 +2,19 @@ import { Users } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Pagination } from "@/components/shared/pagination";
 import { UsersFilters } from "@/components/users/users-filters";
 import { UsersTable } from "@/components/users/users-table";
 import { listUsers } from "@/lib/api/moderation";
 import type { UserRole, UserStatus } from "@/lib/api/types";
+import { PAGE_SIZE, parsePageParam, withPage } from "@/lib/navigation";
 
 type PageProps = {
   searchParams: Promise<{
     q?: string;
     role?: string;
     status?: string;
+    page?: string;
   }>;
 };
 
@@ -34,13 +37,21 @@ export default async function UtilisateursPage({ searchParams }: PageProps) {
   const q = params.q?.trim() || undefined;
   const role = parseRole(params.role);
   const status = parseStatus(params.status);
+  const page = parsePageParam(params.page);
 
   const data = await listUsers({
-    limit: 50,
+    page,
+    limit: PAGE_SIZE,
     q,
     role,
     status,
   });
+
+  const query = {
+    q,
+    role,
+    status,
+  };
 
   return (
     <div>
@@ -56,7 +67,16 @@ export default async function UtilisateursPage({ searchParams }: PageProps) {
           description="Aucun compte ne correspond à ces filtres."
         />
       ) : (
-        <UsersTable items={data.items} />
+        <>
+          <UsersTable items={data.items} />
+          <Pagination
+            page={data.page}
+            totalPages={data.totalPages}
+            total={data.total}
+            prevHref={withPage("/utilisateurs", query, data.page - 1)}
+            nextHref={withPage("/utilisateurs", query, data.page + 1)}
+          />
+        </>
       )}
     </div>
   );

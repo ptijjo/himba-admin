@@ -3,10 +3,16 @@ import { KeyRound } from "lucide-react";
 import { AttemptsTable } from "@/components/login-attempts/attempts-table";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Pagination } from "@/components/shared/pagination";
 import { listLoginAttempts } from "@/lib/api/moderation";
+import { PAGE_SIZE, parsePageParam, withPage } from "@/lib/navigation";
 
 type PageProps = {
-  searchParams: Promise<{ success?: string; login?: string }>;
+  searchParams: Promise<{
+    success?: string;
+    login?: string;
+    page?: string;
+  }>;
 };
 
 export default async function TentativesConnexionPage({
@@ -19,11 +25,14 @@ export default async function TentativesConnexionPage({
       : params.success === "false"
         ? false
         : undefined;
+  const login = params.login?.trim() || undefined;
+  const page = parsePageParam(params.page);
 
   const data = await listLoginAttempts({
-    limit: 50,
+    page,
+    limit: PAGE_SIZE,
     success,
-    login: params.login?.trim() || undefined,
+    login,
   });
 
   return (
@@ -39,7 +48,30 @@ export default async function TentativesConnexionPage({
           description="Aucun résultat pour ces filtres."
         />
       ) : (
-        <AttemptsTable items={data.items} />
+        <>
+          <AttemptsTable items={data.items} />
+          <Pagination
+            page={data.page}
+            totalPages={data.totalPages}
+            total={data.total}
+            prevHref={withPage(
+              "/tentatives-connexion",
+              {
+                success: params.success,
+                login,
+              },
+              data.page - 1,
+            )}
+            nextHref={withPage(
+              "/tentatives-connexion",
+              {
+                success: params.success,
+                login,
+              },
+              data.page + 1,
+            )}
+          />
+        </>
       )}
     </div>
   );

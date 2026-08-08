@@ -25,9 +25,9 @@ export default async function DashboardHomePage() {
   const [reports, attempts, locks, users, sales, notifications] =
     await Promise.all([
       listReports({ limit: 20 }),
-      listLoginAttempts({ limit: 20 }),
-      listLoginLocks(),
-      listUsers({ limit: 50 }),
+      listLoginAttempts({ limit: 15, page: 1 }),
+      listLoginLocks({ limit: 15, page: 1 }),
+      listUsers({ limit: 15, page: 1 }),
       getSalesStats(),
       listNotifications({ limit: 30 }),
     ]);
@@ -84,12 +84,8 @@ export default async function DashboardHomePage() {
         />
         <StatCard
           title="Utilisateurs"
-          value={users.items.length}
-          hint={
-            users.nextCursor
-              ? "Échantillon (plus de comptes)"
-              : "Comptes chargés"
-          }
+          value={users.total}
+          hint={`${users.totalPages} page${users.totalPages > 1 ? "s" : ""}`}
           icon={Users}
         />
         <StatCard
@@ -112,7 +108,7 @@ export default async function DashboardHomePage() {
         />
         <StatCard
           title="Logins verrouillés"
-          value={locks.locks.length}
+          value={locks.total}
           hint="Lockout Redis"
           icon={Lock}
         />

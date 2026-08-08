@@ -12,9 +12,11 @@ import type {
   ModerationCoverItem,
   ModerationTrackDetail,
   ModerationTrackItem,
+  PageResult,
   ReportItem,
   ReportSanction,
   ReportStatus,
+  SaleListItem,
   SalesStats,
   UserRole,
   UserStatus,
@@ -48,24 +50,30 @@ export function updateReportStatus(
 }
 
 export function listLoginAttempts(params?: {
-  cursor?: string;
+  page?: number;
   limit?: number;
   success?: boolean;
   login?: string;
 }) {
   const q = new URLSearchParams();
-  if (params?.cursor) q.set("cursor", params.cursor);
+  if (params?.page) q.set("page", String(params.page));
   if (params?.limit) q.set("limit", String(params.limit));
   if (params?.success !== undefined) q.set("success", String(params.success));
   if (params?.login) q.set("login", params.login);
   const qs = q.toString();
-  return apiFetch<CursorPage<LoginAttemptItem>>(
+  return apiFetch<PageResult<LoginAttemptItem>>(
     `/moderation/login-attempts${qs ? `?${qs}` : ""}`,
   );
 }
 
-export function listLoginLocks() {
-  return apiFetch<{ locks: LoginLockItem[] }>("/moderation/login-locks");
+export function listLoginLocks(params?: { page?: number; limit?: number }) {
+  const q = new URLSearchParams();
+  if (params?.page) q.set("page", String(params.page));
+  if (params?.limit) q.set("limit", String(params.limit));
+  const qs = q.toString();
+  return apiFetch<PageResult<LoginLockItem> & { locks: LoginLockItem[] }>(
+    `/moderation/login-locks${qs ? `?${qs}` : ""}`,
+  );
 }
 
 export function unlockLogin(login: string) {
@@ -76,20 +84,20 @@ export function unlockLogin(login: string) {
 }
 
 export function listUsers(params?: {
-  cursor?: string;
+  page?: number;
   limit?: number;
   q?: string;
   role?: UserRole;
   status?: UserStatus;
 }) {
   const q = new URLSearchParams();
-  if (params?.cursor) q.set("cursor", params.cursor);
+  if (params?.page) q.set("page", String(params.page));
   if (params?.limit) q.set("limit", String(params.limit));
   if (params?.q) q.set("q", params.q);
   if (params?.role) q.set("role", params.role);
   if (params?.status) q.set("status", params.status);
   const qs = q.toString();
-  return apiFetch<CursorPage<AdminUserItem>>(
+  return apiFetch<PageResult<AdminUserItem>>(
     `/moderation/users${qs ? `?${qs}` : ""}`,
   );
 }
@@ -112,6 +120,16 @@ export function deleteUser(id: string) {
 
 export function getSalesStats() {
   return apiFetch<SalesStats>("/moderation/sales/stats");
+}
+
+export function listSales(params?: { page?: number; limit?: number }) {
+  const q = new URLSearchParams();
+  if (params?.page) q.set("page", String(params.page));
+  if (params?.limit) q.set("limit", String(params.limit));
+  const qs = q.toString();
+  return apiFetch<PageResult<SaleListItem>>(
+    `/moderation/sales${qs ? `?${qs}` : ""}`,
+  );
 }
 
 /** Suppression contenu (ADMIN) — matérialise CONTENT_REMOVED. */
@@ -145,33 +163,33 @@ export function markAllNotificationsRead() {
   });
 }
 
-export function sampleContent(params?: {
+export function listContentCatalog(params?: {
+  page?: number;
   limit?: number;
-  days?: number;
   pricing?: "all" | "paid" | "free";
 }) {
   const q = new URLSearchParams();
+  if (params?.page) q.set("page", String(params.page));
   if (params?.limit) q.set("limit", String(params.limit));
-  if (params?.days) q.set("days", String(params.days));
   if (params?.pricing) q.set("pricing", params.pricing);
   const qs = q.toString();
-  return apiFetch<{ items: ModerationTrackItem[]; sampledAt: string }>(
-    `/moderation/content/sample${qs ? `?${qs}` : ""}`,
+  return apiFetch<PageResult<ModerationTrackItem>>(
+    `/moderation/content/tracks${qs ? `?${qs}` : ""}`,
   );
 }
 
-export function sampleCovers(params?: {
+export function listCoversCatalog(params?: {
+  page?: number;
   limit?: number;
-  days?: number;
   kind?: "all" | "track" | "album";
 }) {
   const q = new URLSearchParams();
+  if (params?.page) q.set("page", String(params.page));
   if (params?.limit) q.set("limit", String(params.limit));
-  if (params?.days) q.set("days", String(params.days));
   if (params?.kind) q.set("kind", params.kind);
   const qs = q.toString();
-  return apiFetch<{ items: ModerationCoverItem[]; sampledAt: string }>(
-    `/moderation/content/sample-covers${qs ? `?${qs}` : ""}`,
+  return apiFetch<PageResult<ModerationCoverItem>>(
+    `/moderation/content/covers${qs ? `?${qs}` : ""}`,
   );
 }
 
@@ -196,14 +214,14 @@ export function createContentReview(data: {
 }
 
 export function listContentReviews(params?: {
-  cursor?: string;
+  page?: number;
   limit?: number;
 }) {
   const q = new URLSearchParams();
-  if (params?.cursor) q.set("cursor", params.cursor);
+  if (params?.page) q.set("page", String(params.page));
   if (params?.limit) q.set("limit", String(params.limit));
   const qs = q.toString();
-  return apiFetch<CursorPage<ContentReviewItem>>(
+  return apiFetch<PageResult<ContentReviewItem>>(
     `/moderation/content/reviews${qs ? `?${qs}` : ""}`,
   );
 }
