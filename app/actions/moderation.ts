@@ -3,17 +3,50 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  deleteAlbum,
+  deleteTrack,
   deleteUser,
+  markAllNotificationsRead,
+  markNotificationRead,
   unlockLogin,
   updateReportStatus,
   updateUser,
 } from "@/lib/api/moderation";
-import type { ReportSanction, ReportStatus, UserRole, UserStatus } from "@/lib/api/types";
+import type {
+  ReportItem,
+  ReportSanction,
+  ReportStatus,
+  ReportTargetType,
+  UserRole,
+  UserStatus,
+} from "@/lib/api/types";
 
 export type ActionResult = {
   ok: boolean;
   message?: string;
 };
+
+/** Retourne un message d’erreur, ou undefined si OK / non applicable. */
+async function applyContentRemoval(
+  targetType: ReportTargetType,
+  targetId: string,
+): Promise<string | undefined> {
+  try {
+    if (targetType === "TRACK") {
+      await deleteTrack(targetId);
+      return undefined;
+    }
+    if (targetType === "ALBUM") {
+      await deleteAlbum(targetId);
+      return undefined;
+    }
+  } catch (e) {
+    return e instanceof Error
+      ? `Signalement résolu, mais retrait catalogue échoué : ${e.message}`
+      : "Signalement résolu, mais retrait catalogue échoué.";
+  }
+  return undefined;
+}
 
 export async function updateReportStatusAction(
   id: string,
@@ -21,8 +54,28 @@ export async function updateReportStatusAction(
   options?: { moderatorNote?: string; sanction?: ReportSanction },
 ): Promise<ActionResult> {
   try {
-    await updateReportStatus(id, status, options);
+    const updated: ReportItem = await updateReportStatus(id, status, options);
+
+    if (
+      status === "RESOLVED" &&
+      options?.sanction === "CONTENT_REMOVED" &&
+      (updated.targetType === "TRACK" || updated.targetType === "ALBUM")
+    ) {
+      const removalError = await applyContentRemoval(
+        updated.targetType,
+        updated.targetId,
+      );
+      if (removalError) {
+        revalidatePath("/signalements");
+        revalidatePath("/");
+        revalidatePath("/alertes");
+        return { ok: false, message: removalError };
+      }
+    }
+
     revalidatePath("/signalements");
+    revalidatePath("/");
+    revalidatePath("/alertes");
     return { ok: true };
   } catch (e) {
     return {
@@ -86,6 +139,36 @@ export async function deleteUserAction(id: string): Promise<ActionResult> {
     return {
       ok: false,
       message: e instanceof Error ? e.message : "Suppression impossible",
+    };
+  }
+}
+
+export async function markNotificationReadAction(
+  id: string,
+): Promise<ActionResult> {
+  try {
+    await markNotificationRead(id);
+    revalidatePath("/alertes");
+    revalidatePath("/");
+    return { ok: true };
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof Error ? e.message : "Lecture impossible",
+    };
+  }
+}
+
+export async function markAllNotificationsReadAction(): Promise<ActionResult> {
+  try {
+    await markAllNotificationsRead();
+    revalidatePath("/alertes");
+    revalidatePath("/");
+    return { ok: true };
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof Error ? e.message : "Action impossible",
     };
   }
 }

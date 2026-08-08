@@ -21,7 +21,7 @@ export type AuthLoginResponse = {
 };
 
 export type ReportStatus = "OPEN" | "REVIEWING" | "RESOLVED" | "DISMISSED";
-export type ReportTargetType = "TRACK" | "ARTIST" | "USER";
+export type ReportTargetType = "TRACK" | "ALBUM" | "ARTIST" | "USER";
 export type ReportSanction =
   | "WARNING"
   | "CONTENT_REMOVED"
@@ -107,4 +107,38 @@ export type SalesStats = {
     weekly: SalesPoint[];
     monthly: SalesPoint[];
   };
+};
+
+export type NotificationType =
+  | "TRACK_RELEASE"
+  | "ALBUM_RELEASE"
+  | "NEW_FOLLOWER"
+  | "REPORT_UPDATE"
+  | "REPORT_SANCTION"
+  | "REPORT_CREATED";
+
+export type NotificationAudience = "reporter" | "target" | "admin";
+
+export type AppNotification = {
+  id: string;
+  userId: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  data: {
+    artistId?: string;
+    trackId?: string;
+    albumId?: string;
+    followerId?: string;
+    followerUsername?: string;
+    reportId?: string;
+    reportStatus?: ReportStatus;
+    targetType?: ReportTargetType;
+    targetId?: string;
+    reason?: ReportReason;
+    sanction?: ReportSanction;
+    audience?: NotificationAudience;
+  };
+  readAt: string | null;
+  createdAt: string;
 };

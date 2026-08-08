@@ -41,7 +41,7 @@ const NEXT_ACTIONS: {
     status: "RESOLVED",
     label: "Résoudre",
     confirm:
-      "Signalement fondé : le signaleur sera remercié, le signalé recevra la sanction choisie.",
+      "Signalement fondé : le signaleur sera remercié, le signalé recevra la sanction. « Retrait du contenu » supprime le titre ou l’album du catalogue.",
     withSanction: true,
   },
   {
@@ -58,7 +58,7 @@ type ReportsTableProps = {
 
 export function ReportsTable({ items }: ReportsTableProps) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border/80 himba-glass">
+    <div className="overflow-x-auto rounded-lg border border-border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -79,7 +79,7 @@ export function ReportsTable({ items }: ReportsTableProps) {
               <TableCell>
                 <div className="space-y-0.5">
                   <p className="font-medium">
-                    {REPORT_TARGET_LABELS[row.targetType]}
+                    {REPORT_TARGET_LABELS[row.targetType] ?? row.targetType}
                   </p>
                   <p className="max-w-48 truncate font-mono text-xs text-muted-foreground">
                     {row.targetId}

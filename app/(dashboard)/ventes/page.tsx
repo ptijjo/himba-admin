@@ -29,35 +29,32 @@ export default async function VentesPage() {
         description="Suivi des achats titres et albums (jour, semaine, mois)."
       />
 
-      <div className="mb-8 grid gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="mb-8 grid gap-3 sm:grid-cols-3">
         <StatCard
           title="Aujourd’hui"
           value={stats.totals.today.count}
           hint={`${formatEuro(stats.totals.today.amount)} · ${stats.totals.today.tracks} titres / ${stats.totals.today.albums} albums`}
-          accent="ember"
           icon={ShoppingCart}
         />
         <StatCard
           title="Cette semaine"
           value={stats.totals.week.count}
           hint={`${formatEuro(stats.totals.week.amount)} · ${stats.totals.week.tracks} titres / ${stats.totals.week.albums} albums`}
-          accent="saffron"
           icon={ShoppingCart}
         />
         <StatCard
           title="Ce mois"
           value={stats.totals.month.count}
           hint={`${formatEuro(stats.totals.month.amount)} · ${stats.totals.month.tracks} titres / ${stats.totals.month.albums} albums`}
-          accent="violet"
           icon={ShoppingCart}
         />
       </div>
 
-      <div className="grid gap-4 sm:gap-6">
-        <Card className="himba-glass border-border/80">
+      <div className="grid gap-4">
+        <Card className="shadow-none">
           <CardHeader>
-            <CardTitle className="font-heading">30 derniers jours</CardTitle>
-            <CardDescription className="text-mist">
+            <CardTitle>30 derniers jours</CardTitle>
+            <CardDescription>
               Nombre de ventes et chiffre d’affaires par jour
             </CardDescription>
           </CardHeader>
@@ -68,10 +65,10 @@ export default async function VentesPage() {
           </CardContent>
         </Card>
 
-        <Card className="himba-glass border-border/80">
+        <Card className="shadow-none">
           <CardHeader>
-            <CardTitle className="font-heading">12 dernières semaines</CardTitle>
-            <CardDescription className="text-mist">
+            <CardTitle>12 dernières semaines</CardTitle>
+            <CardDescription>
               Agrégation hebdomadaire (lundi → dimanche UTC)
             </CardDescription>
           </CardHeader>
@@ -82,10 +79,10 @@ export default async function VentesPage() {
           </CardContent>
         </Card>
 
-        <Card className="himba-glass border-border/80">
+        <Card className="shadow-none">
           <CardHeader>
-            <CardTitle className="font-heading">12 derniers mois</CardTitle>
-            <CardDescription className="text-mist">
+            <CardTitle>12 derniers mois</CardTitle>
+            <CardDescription>
               Tendance mensuelle des ventes
             </CardDescription>
           </CardHeader>

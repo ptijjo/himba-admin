@@ -12,16 +12,22 @@ alwaysApply: true
 ## Signalements (`Report`)
 
 - Statuts : `OPEN` → `REVIEWING` → `RESOLVED` | `DISMISSED`
-- Cibles : `TRACK` | `ARTIST` | `USER`
+- Cibles : `TRACK` | `ALBUM` | `ARTIST` | `USER` (aligné mobile + API)
 - Motifs : `INAPPROPRIATE_CONTENT` | `FRAUD_SCAM` | `IMPERSONATION` | `SPAM` | `COPYRIGHT` | `OTHER`
-- Labels UI en français (ex. « Ouvert », « En revue », « Résolu », « Rejeté »)
+- Sanctions (si `RESOLVED`) : `WARNING` | `CONTENT_REMOVED` | `RESTRICTED` | `BANNED`
+- Notifs Actus :
+  - `REPORT_CREATED` → tous les ADMIN (`audience: admin`) — file Alertes back-office
+  - `REPORT_UPDATE` → signaleur
+  - `REPORT_SANCTION` → signalé (si résolu avec sanction)
+- `CONTENT_REMOVED` sur TRACK/ALBUM : suppression catalogue via `DELETE /tracks|/albums`
+- Labels UI en français (ex. « Ouvert », « En revue », « Résolu », « Rejeté », « Album »)
 
 ## Locks ≠ ban
 
 | Concept | Mécanisme | Action admin |
 |---------|-----------|--------------|
 | **Lock** | Redis brute-force login | `POST /moderation/login-unlock` |
-| **Ban** | `UserStatus.BANNED` | dette API — pas confondre avec un lock |
+| **Ban / restrict** | `UserStatus.BANNED` / `RESTRICTED` | `PATCH /moderation/users` ou sanction report |
 
 ## Login attempts
 

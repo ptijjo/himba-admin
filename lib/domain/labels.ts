@@ -16,6 +16,7 @@ export const REPORT_STATUS_LABELS: Record<ReportStatus, string> = {
 
 export const REPORT_TARGET_LABELS: Record<ReportTargetType, string> = {
   TRACK: "Titre",
+  ALBUM: "Album",
   ARTIST: "Artiste",
   USER: "Utilisateur",
 };
@@ -31,7 +32,7 @@ export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
 
 export const REPORT_SANCTION_LABELS: Record<ReportSanction, string> = {
   WARNING: "Avertissement",
-  CONTENT_REMOVED: "Contenu retiré / masqué",
+  CONTENT_REMOVED: "Retrait du contenu (suppression catalogue)",
   RESTRICTED: "Accès limité",
   BANNED: "Compte suspendu",
 };

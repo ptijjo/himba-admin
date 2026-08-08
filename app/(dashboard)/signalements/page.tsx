@@ -12,7 +12,7 @@ export default async function SignalementsPage() {
     <div>
       <PageHeader
         title="Signalements"
-        description="File de modération des contenus et profils signalés."
+        description="File de modération — titres, albums, artistes et utilisateurs signalés depuis l’app."
       />
       {data.items.length === 0 ? (
         <EmptyState

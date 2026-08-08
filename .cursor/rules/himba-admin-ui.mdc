@@ -29,6 +29,7 @@ Charts (connexions/jour, temps passé) : wrappers isolés dans `components/chart
 ## Patterns
 
 - Densité admin OK (tables, filtres) — exception aux règles landing marketing
+- Thème **clair et sobre** : fond zinc, surfaces blanches, bordures plates — pas de glass / glow / dégradés décoratifs
 - Un job par page : un titre, une action primaire claire
 - États loading / error / empty **explicites** ; labels et focus clavier
 - Client Components (`"use client"`) seulement pour interactivité ; data fetching serveur par défaut

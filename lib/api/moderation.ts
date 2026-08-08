@@ -1,6 +1,7 @@
 import { apiFetch } from "@/lib/api/client";
 import type {
   AdminUserItem,
+  AppNotification,
   CursorPage,
   LoginAttemptItem,
   LoginLockItem,
@@ -104,4 +105,35 @@ export function deleteUser(id: string) {
 
 export function getSalesStats() {
   return apiFetch<SalesStats>("/moderation/sales/stats");
+}
+
+/** Suppression contenu (ADMIN) — matérialise CONTENT_REMOVED. */
+export function deleteTrack(id: string) {
+  return apiFetch<void>(`/tracks/${id}`, { method: "DELETE" });
+}
+
+export function deleteAlbum(id: string) {
+  return apiFetch<void>(`/albums/${id}`, { method: "DELETE" });
+}
+
+export function listNotifications(params?: { cursor?: string; limit?: number }) {
+  const q = new URLSearchParams();
+  if (params?.cursor) q.set("cursor", params.cursor);
+  if (params?.limit) q.set("limit", String(params.limit));
+  const qs = q.toString();
+  return apiFetch<CursorPage<AppNotification>>(
+    `/notifications${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export function markNotificationRead(id: string) {
+  return apiFetch<AppNotification>(`/notifications/${id}/read`, {
+    method: "PATCH",
+  });
+}
+
+export function markAllNotificationsRead() {
+  return apiFetch<{ updated: number }>("/notifications/read-all", {
+    method: "PATCH",
+  });
 }

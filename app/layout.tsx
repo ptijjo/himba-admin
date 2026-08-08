@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Outfit, Syne } from "next/font/google";
+import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const outfit = Outfit({
+const plex = IBM_Plex_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
-});
-
-const syne = Syne({
-  variable: "--font-heading",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const jetbrains = JetBrains_Mono({
@@ -31,7 +26,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${outfit.variable} ${syne.variable} ${jetbrains.variable} h-full`}
+      className={`${plex.variable} ${jetbrains.variable} h-full`}
     >
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>

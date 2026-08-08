@@ -18,7 +18,7 @@ alwaysApply: false
 | Domaine | Méthode | Route |
 |---------|---------|-------|
 | Signalements | GET | `/moderation/reports` |
-| Signalements | PATCH | `/moderation/reports/:id` |
+| Signalements | PATCH | `/moderation/reports/:id` (`status`, `sanction?`, `moderatorNote?`) |
 | Login attempts | GET | `/moderation/login-attempts` |
 | Locks Redis | GET | `/moderation/login-locks` |
 | Unlock | POST | `/moderation/login-unlock` |
@@ -26,15 +26,23 @@ alwaysApply: false
 | Utilisateurs | PATCH | `/moderation/users/:id` |
 | Utilisateurs | DELETE | `/moderation/users/:id` |
 | Ventes stats | GET | `/moderation/sales/stats` |
+| Alertes admin | GET | `/notifications` (fil Actus du compte ADMIN) |
+| Alertes | PATCH | `/notifications/:id/read` · `/notifications/read-all` |
+| Contenu | DELETE | `/tracks/:id` · `/albums/:id` (matérialise `CONTENT_REMOVED`) |
 | Auth | POST | `/auth/login` |
+| Profil | GET | `/users/me` |
 
 ## Règles métier
 
-- Comptes `ADMIN` (seeder) : lecture seule — pas de PATCH/DELETE
+- Comptes `ADMIN` (seeder) : lecture seule — pas de PATCH/DELETE user
 - Pas de promotion `role: ADMIN` depuis le back-office
+- Cibles report : `TRACK` \| `ALBUM` \| `ARTIST` \| `USER` (sync mobile)
+- Nouveau report → notif `REPORT_CREATED` (`audience: admin`) à tous les ADMIN
+- `CONTENT_REMOVED` (TRACK/ALBUM) : après PATCH résolu, appeler `DELETE /tracks|:albums/:id`
 
-## Dettes API
+## Dettes API (pas d’endpoint `/moderation` encore)
 
-- Connexions/jour et temps passé (agrégats sessions Redis / `PlayEvent`)
+- Connexions/jour et temps passé (sessions Redis / `PlayEvent`)
+- KYC Stripe artistes (`ArtistKycStatus`) — routes artiste only
 
 Quand tu touches ces domaines côté admin : d’abord étendre himba-api, puis brancher l’UI.

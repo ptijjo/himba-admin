@@ -27,7 +27,7 @@ type UsersTableProps = {
 
 export function UsersTable({ items }: UsersTableProps) {
   return (
-    <div className="himba-glass overflow-x-auto rounded-2xl border border-border/80">
+    <div className="overflow-x-auto rounded-lg border border-border bg-card">
       <Table>
         <TableHeader>
           <TableRow>

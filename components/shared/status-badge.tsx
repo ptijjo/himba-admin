@@ -4,9 +4,9 @@ import { REPORT_STATUS_LABELS } from "@/lib/domain/labels";
 import { cn } from "@/lib/utils";
 
 const STATUS_CLASS: Record<ReportStatus, string> = {
-  OPEN: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
-  REVIEWING: "bg-sky-500/15 text-sky-800 dark:text-sky-300",
-  RESOLVED: "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300",
+  OPEN: "bg-zinc-200 text-zinc-800",
+  REVIEWING: "bg-zinc-100 text-zinc-700 ring-1 ring-zinc-300",
+  RESOLVED: "bg-zinc-900 text-zinc-50",
   DISMISSED: "bg-muted text-muted-foreground",
 };
 
