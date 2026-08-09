@@ -12,8 +12,11 @@ type UsersFiltersProps = {
 
 export function UsersFilters({ q, role, status }: UsersFiltersProps) {
   return (
-    <form className="mb-6 flex flex-wrap items-end gap-3" method="get">
-      <div className="space-y-1">
+    <form
+      className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
+      method="get"
+    >
+      <div className="min-w-0 flex-1 space-y-1 sm:max-w-xs">
         <label htmlFor="q" className="text-xs text-muted-foreground">
           Recherche
         </label>
@@ -23,7 +26,7 @@ export function UsersFilters({ q, role, status }: UsersFiltersProps) {
           type="search"
           placeholder="Email ou pseudo"
           defaultValue={q ?? ""}
-          className="w-56"
+          className="w-full"
         />
       </div>
       <div className="space-y-1">
@@ -34,7 +37,7 @@ export function UsersFilters({ q, role, status }: UsersFiltersProps) {
           id="role"
           name="role"
           defaultValue={role ?? ""}
-          className="flex h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto"
         >
           <option value="">Tous</option>
           <option value="LISTENER">Auditeur</option>
@@ -50,7 +53,7 @@ export function UsersFilters({ q, role, status }: UsersFiltersProps) {
           id="status"
           name="status"
           defaultValue={status ?? ""}
-          className="flex h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto"
         >
           <option value="">Tous</option>
           <option value="ACTIVE">Actif</option>
@@ -58,20 +61,23 @@ export function UsersFilters({ q, role, status }: UsersFiltersProps) {
           <option value="BANNED">Suspendu</option>
         </select>
       </div>
-      <Button type="submit" size="sm">
-        Filtrer
-      </Button>
-      {q || role || status ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          render={<Link href="/utilisateurs" />}
-          nativeButton={false}
-        >
-          Réinitialiser
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" size="sm" className="flex-1 sm:flex-none">
+          Filtrer
         </Button>
-      ) : null}
+        {q || role || status ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="flex-1 sm:flex-none"
+            render={<Link href="/utilisateurs" />}
+            nativeButton={false}
+          >
+            Réinitialiser
+          </Button>
+        ) : null}
+      </div>
     </form>
   );
 }

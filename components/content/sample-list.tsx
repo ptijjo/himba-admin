@@ -14,7 +14,7 @@ export function SampleList({ items }: SampleListProps) {
 
   if (items.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+      <p className="himba-glass rounded-2xl border border-dashed border-ember/25 p-8 text-center text-sm text-mist">
         Aucun titre à contrôler pour ces critères. Élargis la période ou
         réessaie plus tard.
       </p>
@@ -22,7 +22,7 @@ export function SampleList({ items }: SampleListProps) {
   }
 
   return (
-    <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+    <ul className="himba-glass divide-y divide-border rounded-2xl border border-border/80">
       {items.map((t) => (
         <li key={t.id}>
           <Link
@@ -48,7 +48,9 @@ export function SampleList({ items }: SampleListProps) {
                 {` · ${t.genre}`}
               </p>
             </div>
-            <span className="text-xs text-muted-foreground">Écouter</span>
+            <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
+              Écouter
+            </span>
           </Link>
         </li>
       ))}

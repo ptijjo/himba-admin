@@ -14,7 +14,7 @@ export function CoverSampleGrid({ items }: CoverSampleGridProps) {
 
   if (items.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+      <p className="himba-glass rounded-2xl border border-dashed border-ember/25 p-8 text-center text-sm text-mist">
         Aucune cover à contrôler pour ces critères.
       </p>
     );
@@ -25,7 +25,7 @@ export function CoverSampleGrid({ items }: CoverSampleGridProps) {
       {items.map((item) => (
         <li
           key={`${item.targetType}-${item.targetId}`}
-          className="overflow-hidden rounded-lg border border-border bg-card"
+          className="himba-glass overflow-hidden rounded-2xl border border-border/80"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

@@ -87,7 +87,7 @@ export default async function VentesPage({ searchParams }: PageProps) {
       </section>
 
       <div className="grid gap-4">
-        <Card className="shadow-none">
+        <Card className="himba-glass border-border/80">
           <CardHeader>
             <CardTitle>30 derniers jours</CardTitle>
             <CardDescription>
@@ -95,13 +95,13 @@ export default async function VentesPage({ searchParams }: PageProps) {
             </CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
-            <div className="min-w-[280px]">
+            <div className="min-w-70">
               <SalesChart data={stats.series.daily} variant="line" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="shadow-none">
+        <Card className="himba-glass border-border/80">
           <CardHeader>
             <CardTitle>12 dernières semaines</CardTitle>
             <CardDescription>
@@ -109,19 +109,19 @@ export default async function VentesPage({ searchParams }: PageProps) {
             </CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
-            <div className="min-w-[280px]">
+            <div className="min-w-70">
               <SalesChart data={stats.series.weekly} variant="bar" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="shadow-none">
+        <Card className="himba-glass border-border/80">
           <CardHeader>
             <CardTitle>12 derniers mois</CardTitle>
             <CardDescription>Tendance mensuelle des ventes</CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
-            <div className="min-w-[280px]">
+            <div className="min-w-70">
               <SalesChart data={stats.series.monthly} variant="line" />
             </div>
           </CardContent>

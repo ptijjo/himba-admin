@@ -59,25 +59,27 @@ export function AlertsList({ items }: AlertsListProps) {
             <li
               key={n.id}
               className={cn(
-                "rounded-lg border bg-card p-4",
-                unread ? "border-foreground/20" : "border-border opacity-70",
+                "himba-glass rounded-2xl border p-4",
+                unread
+                  ? "border-ember/35 himba-glow-ember"
+                  : "border-border/80 opacity-70",
               )}
             >
               <div className="flex flex-wrap items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-ember/15 text-ember">
                   <Bell className="size-4" />
                 </span>
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-medium">{n.title}</p>
                     {unread ? (
-                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground">
+                      <span className="rounded-md bg-ember/20 px-1.5 py-0.5 text-xs font-medium text-ember">
                         Nouveau
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-sm text-muted-foreground">{n.body}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-mist">{n.body}</p>
+                  <p className="text-xs text-mist">
                     {new Date(n.createdAt).toLocaleString("fr-FR")}
                     {targetType
                       ? ` · ${REPORT_TARGET_LABELS[targetType] ?? targetType}`

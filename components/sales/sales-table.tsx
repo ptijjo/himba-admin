@@ -6,7 +6,7 @@ type SalesTableProps = {
 
 export function SalesTable({ items }: SalesTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+    <div className="himba-glass overflow-x-auto rounded-2xl border border-border/80">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-left text-muted-foreground">

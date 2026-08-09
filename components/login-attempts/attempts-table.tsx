@@ -16,7 +16,7 @@ type AttemptsTableProps = {
 
 export function AttemptsTable({ items }: AttemptsTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+    <div className="himba-glass overflow-x-auto rounded-2xl border border-border/80">
       <Table>
         <TableHeader>
           <TableRow>

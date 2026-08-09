@@ -257,10 +257,10 @@ export default async function ControlesPage({
           </p>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-lg border border-border bg-card">
+            <div className="himba-glass overflow-x-auto rounded-2xl border border-border/80">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border text-left text-muted-foreground">
+                  <tr className="border-b border-border text-left text-mist">
                     <th className="px-3 py-2 font-medium">Date</th>
                     <th className="px-3 py-2 font-medium">Cible</th>
                     <th className="px-3 py-2 font-medium">Décision</th>

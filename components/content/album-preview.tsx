@@ -17,7 +17,7 @@ export function AlbumPreview({ album }: AlbumPreviewProps) {
   const active = album.tracks.find((t) => t.id === activeId) ?? album.tracks[0];
 
   return (
-    <div className="space-y-4 rounded-lg border border-border bg-card p-4">
+    <div className="himba-glass space-y-4 rounded-2xl border border-border/80 p-4">
       <div className="flex flex-col gap-4 sm:flex-row">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

@@ -1,11 +1,16 @@
-import type { Metadata } from "next";
-import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { JetBrains_Mono, Outfit, Syne } from "next/font/google";
 import "./globals.css";
 
-const plex = IBM_Plex_Sans({
+const outfit = Outfit({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+});
+
+const syne = Syne({
+  variable: "--font-heading",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
 });
 
 const jetbrains = JetBrains_Mono({
@@ -18,6 +23,12 @@ export const metadata: Metadata = {
   description: "Back-office de modération Himba",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0b0618",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -26,7 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${plex.variable} ${jetbrains.variable} h-full`}
+      className={`${outfit.variable} ${syne.variable} ${jetbrains.variable} h-full`}
     >
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>

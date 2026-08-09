@@ -61,7 +61,7 @@ type ReportsTableProps = {
 
 export function ReportsTable({ items }: ReportsTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+    <div className="himba-glass overflow-x-auto rounded-2xl border border-border/80">
       <Table>
         <TableHeader>
           <TableRow>
