@@ -205,6 +205,16 @@ export type ModerationCoverItem = {
   artist: { id: string; displayName: string; userId: string };
 };
 
+export type ModerationAlbumItem = {
+  id: string;
+  title: string;
+  coverUrl: string;
+  price: number | null;
+  createdAt: string;
+  trackCount: number;
+  artist: { id: string; displayName: string; userId: string };
+};
+
 export type ModerationAlbumDetail = {
   id: string;
   title: string;

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Headphones, ImageIcon } from "lucide-react";
 
 import { AlbumPreview } from "@/components/content/album-preview";
+import { AlbumSearchList } from "@/components/content/album-search-list";
+import { ControlesSearch } from "@/components/content/controles-search";
 import { CoverSampleGrid } from "@/components/content/cover-sample-grid";
 import { SampleList } from "@/components/content/sample-list";
 import { TrackPreview } from "@/components/content/track-preview";
@@ -12,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import {
   getModerationAlbum,
   getModerationTrack,
+  listAlbumsCatalog,
   listContentCatalog,
   listContentReviews,
   listCoversCatalog,
@@ -33,6 +36,7 @@ type ControlesPageProps = {
     pricing?: string;
     focus?: string;
     kind?: string;
+    q?: string;
   }>;
 };
 
@@ -45,6 +49,7 @@ export default async function ControlesPage({
   const focus = params.focus === "covers" ? "covers" : "audio";
   const page = parsePageParam(params.page);
   const historyPage = parsePageParam(params.historyPage);
+  const q = params.q?.trim() || undefined;
   const pricing =
     params.pricing === "paid" || params.pricing === "free"
       ? params.pricing
@@ -53,34 +58,52 @@ export default async function ControlesPage({
     params.kind === "track" || params.kind === "album" ? params.kind : "all";
 
   const showSample = !trackId && !albumId;
+  const backHref = withQuery("/controles", {
+    focus: focus === "covers" ? "covers" : undefined,
+    pricing: focus === "audio" && pricing !== "all" ? pricing : undefined,
+    kind: focus === "covers" && kind !== "all" ? kind : undefined,
+    q,
+    historyPage: historyPage > 1 ? String(historyPage) : undefined,
+  });
 
   const soft = <T,>(p: Promise<T>): Promise<T | null> =>
     p.catch(() => null);
 
-  const [audioCatalog, coverCatalog, reviews, trackDetail, albumDetail] =
-    await Promise.all([
-      showSample && focus === "audio"
-        ? soft(
-            listContentCatalog({
-              page,
-              limit: PAGE_SIZE,
-              pricing,
-            }),
-          )
-        : Promise.resolve(null),
-      showSample && focus === "covers"
-        ? soft(
-            listCoversCatalog({
-              page,
-              limit: PAGE_SIZE,
-              kind,
-            }),
-          )
-        : Promise.resolve(null),
-      soft(listContentReviews({ page: historyPage, limit: PAGE_SIZE })),
-      trackId ? soft(getModerationTrack(trackId)) : Promise.resolve(null),
-      albumId ? soft(getModerationAlbum(albumId)) : Promise.resolve(null),
-    ]);
+  const [
+    audioCatalog,
+    albumCatalog,
+    coverCatalog,
+    reviews,
+    trackDetail,
+    albumDetail,
+  ] = await Promise.all([
+    showSample && focus === "audio"
+      ? soft(
+          listContentCatalog({
+            page,
+            limit: PAGE_SIZE,
+            pricing,
+            q,
+          }),
+        )
+      : Promise.resolve(null),
+    showSample && focus === "audio" && q
+      ? soft(listAlbumsCatalog({ page: 1, limit: PAGE_SIZE, q }))
+      : Promise.resolve(null),
+    showSample && focus === "covers"
+      ? soft(
+          listCoversCatalog({
+            page,
+            limit: PAGE_SIZE,
+            kind,
+            q,
+          }),
+        )
+      : Promise.resolve(null),
+    soft(listContentReviews({ page: historyPage, limit: PAGE_SIZE })),
+    trackId ? soft(getModerationTrack(trackId)) : Promise.resolve(null),
+    albumId ? soft(getModerationAlbum(albumId)) : Promise.resolve(null),
+  ]);
 
   const reviewsItems = reviews?.items ?? [];
   const loadError =
@@ -93,8 +116,16 @@ export default async function ControlesPage({
     focus: focus === "covers" ? "covers" : undefined,
     pricing: focus === "audio" && pricing !== "all" ? pricing : undefined,
     kind: focus === "covers" && kind !== "all" ? kind : undefined,
+    q,
     historyPage: historyPage > 1 ? String(historyPage) : undefined,
   };
+
+  const filterHref = (overrides: Record<string, string | undefined>) =>
+    withQuery("/controles", {
+      ...catalogQuery,
+      page: undefined,
+      ...overrides,
+    });
 
   return (
     <div className="space-y-8">
@@ -105,14 +136,30 @@ export default async function ControlesPage({
           <div className="flex flex-wrap gap-2">
             <Button
               variant={focus === "audio" ? "default" : "outline"}
-              render={<Link href="/controles" />}
+              render={
+                <Link
+                  href={filterHref({
+                    focus: undefined,
+                    kind: undefined,
+                    pricing: pricing !== "all" ? pricing : undefined,
+                  })}
+                />
+              }
               nativeButton={false}
             >
               Audio
             </Button>
             <Button
               variant={focus === "covers" ? "default" : "outline"}
-              render={<Link href="/controles?focus=covers" />}
+              render={
+                <Link
+                  href={filterHref({
+                    focus: "covers",
+                    pricing: undefined,
+                    kind: kind !== "all" ? kind : undefined,
+                  })}
+                />
+              }
               nativeButton={false}
             >
               Covers
@@ -120,15 +167,15 @@ export default async function ControlesPage({
             {focus === "audio" ? (
               <>
                 <Button
-                  variant="outline"
-                  render={<Link href="/controles?pricing=paid" />}
+                  variant={pricing === "paid" ? "default" : "outline"}
+                  render={<Link href={filterHref({ pricing: "paid" })} />}
                   nativeButton={false}
                 >
                   Payants
                 </Button>
                 <Button
-                  variant="outline"
-                  render={<Link href="/controles?pricing=free" />}
+                  variant={pricing === "free" ? "default" : "outline"}
+                  render={<Link href={filterHref({ pricing: "free" })} />}
                   nativeButton={false}
                 >
                   Gratuits
@@ -137,15 +184,19 @@ export default async function ControlesPage({
             ) : (
               <>
                 <Button
-                  variant="outline"
-                  render={<Link href="/controles?focus=covers&kind=track" />}
+                  variant={kind === "track" ? "default" : "outline"}
+                  render={
+                    <Link href={filterHref({ focus: "covers", kind: "track" })} />
+                  }
                   nativeButton={false}
                 >
                   Titres
                 </Button>
                 <Button
-                  variant="outline"
-                  render={<Link href="/controles?focus=covers&kind=album" />}
+                  variant={kind === "album" ? "default" : "outline"}
+                  render={
+                    <Link href={filterHref({ focus: "covers", kind: "album" })} />
+                  }
                   nativeButton={false}
                 >
                   Albums
@@ -156,8 +207,18 @@ export default async function ControlesPage({
         }
       />
 
+      {showSample ? (
+        <ControlesSearch
+          q={q}
+          focus={focus}
+          pricing={pricing}
+          kind={kind}
+          historyPage={historyPage}
+        />
+      ) : null}
+
       {loadError ? (
-        <p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+        <p className="himba-glass rounded-2xl border border-border/80 p-4 text-sm text-mist">
           Impossible de charger les contrôles (limite de requêtes API ou erreur
           temporaire). Attends quelques secondes puis rafraîchis.
         </p>
@@ -170,7 +231,7 @@ export default async function ControlesPage({
             <Button
               size="sm"
               variant="outline"
-              render={<Link href="/controles" />}
+              render={<Link href={backHref} />}
               nativeButton={false}
             >
               Retour
@@ -195,7 +256,7 @@ export default async function ControlesPage({
             <Button
               size="sm"
               variant="outline"
-              render={<Link href="/controles" />}
+              render={<Link href={backHref} />}
               nativeButton={false}
             >
               Retour
@@ -213,10 +274,26 @@ export default async function ControlesPage({
         </section>
       ) : null}
 
+      {showSample && focus === "audio" && q && albumCatalog ? (
+        <section className="space-y-3">
+          <h2 className="text-sm font-medium">
+            Albums ({albumCatalog.total})
+          </h2>
+          {albumCatalog.items.length === 0 ? (
+            <p className="text-sm text-mist">Aucun album pour cette recherche.</p>
+          ) : (
+            <AlbumSearchList items={albumCatalog.items} />
+          )}
+        </section>
+      ) : null}
+
       {showSample && focus === "audio" ? (
         <section className="space-y-3">
           <h2 className="text-sm font-medium">
             Catalogue audio ({audioCatalog?.total ?? 0})
+            {q ? (
+              <span className="font-normal text-mist"> · « {q} »</span>
+            ) : null}
           </h2>
           <SampleList items={audioCatalog?.items ?? []} />
           {audioCatalog ? (
@@ -224,8 +301,16 @@ export default async function ControlesPage({
               page={audioCatalog.page}
               totalPages={audioCatalog.totalPages}
               total={audioCatalog.total}
-              prevHref={withPage("/controles", catalogQuery, audioCatalog.page - 1)}
-              nextHref={withPage("/controles", catalogQuery, audioCatalog.page + 1)}
+              prevHref={withPage(
+                "/controles",
+                catalogQuery,
+                audioCatalog.page - 1,
+              )}
+              nextHref={withPage(
+                "/controles",
+                catalogQuery,
+                audioCatalog.page + 1,
+              )}
             />
           ) : null}
         </section>
@@ -235,6 +320,9 @@ export default async function ControlesPage({
         <section className="space-y-3">
           <h2 className="text-sm font-medium">
             Catalogue covers ({coverCatalog?.total ?? 0})
+            {q ? (
+              <span className="font-normal text-mist"> · « {q} »</span>
+            ) : null}
           </h2>
           <CoverSampleGrid items={coverCatalog?.items ?? []} />
           {coverCatalog ? (
@@ -242,8 +330,16 @@ export default async function ControlesPage({
               page={coverCatalog.page}
               totalPages={coverCatalog.totalPages}
               total={coverCatalog.total}
-              prevHref={withPage("/controles", catalogQuery, coverCatalog.page - 1)}
-              nextHref={withPage("/controles", catalogQuery, coverCatalog.page + 1)}
+              prevHref={withPage(
+                "/controles",
+                catalogQuery,
+                coverCatalog.page - 1,
+              )}
+              nextHref={withPage(
+                "/controles",
+                catalogQuery,
+                coverCatalog.page + 1,
+              )}
             />
           ) : null}
         </section>
@@ -311,24 +407,12 @@ export default async function ControlesPage({
                 totalPages={reviews.totalPages}
                 total={reviews.total}
                 prevHref={withQuery("/controles", {
-                  focus: focus === "covers" ? "covers" : undefined,
-                  pricing:
-                    focus === "audio" && pricing !== "all"
-                      ? pricing
-                      : undefined,
-                  kind:
-                    focus === "covers" && kind !== "all" ? kind : undefined,
+                  ...catalogQuery,
                   page: page > 1 ? String(page) : undefined,
                   historyPage: String(reviews.page - 1),
                 })}
                 nextHref={withQuery("/controles", {
-                  focus: focus === "covers" ? "covers" : undefined,
-                  pricing:
-                    focus === "audio" && pricing !== "all"
-                      ? pricing
-                      : undefined,
-                  kind:
-                    focus === "covers" && kind !== "all" ? kind : undefined,
+                  ...catalogQuery,
                   page: page > 1 ? String(page) : undefined,
                   historyPage: String(reviews.page + 1),
                 })}

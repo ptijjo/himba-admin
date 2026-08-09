@@ -9,6 +9,7 @@ import type {
   LoginAttemptItem,
   LoginLockItem,
   ModerationAlbumDetail,
+  ModerationAlbumItem,
   ModerationCoverItem,
   ModerationTrackDetail,
   ModerationTrackItem,
@@ -167,14 +168,31 @@ export function listContentCatalog(params?: {
   page?: number;
   limit?: number;
   pricing?: "all" | "paid" | "free";
+  q?: string;
 }) {
   const q = new URLSearchParams();
   if (params?.page) q.set("page", String(params.page));
   if (params?.limit) q.set("limit", String(params.limit));
   if (params?.pricing) q.set("pricing", params.pricing);
+  if (params?.q) q.set("q", params.q);
   const qs = q.toString();
   return apiFetch<PageResult<ModerationTrackItem>>(
     `/moderation/content/tracks${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export function listAlbumsCatalog(params?: {
+  page?: number;
+  limit?: number;
+  q?: string;
+}) {
+  const q = new URLSearchParams();
+  if (params?.page) q.set("page", String(params.page));
+  if (params?.limit) q.set("limit", String(params.limit));
+  if (params?.q) q.set("q", params.q);
+  const qs = q.toString();
+  return apiFetch<PageResult<ModerationAlbumItem>>(
+    `/moderation/content/albums${qs ? `?${qs}` : ""}`,
   );
 }
 
@@ -182,11 +200,13 @@ export function listCoversCatalog(params?: {
   page?: number;
   limit?: number;
   kind?: "all" | "track" | "album";
+  q?: string;
 }) {
   const q = new URLSearchParams();
   if (params?.page) q.set("page", String(params.page));
   if (params?.limit) q.set("limit", String(params.limit));
   if (params?.kind) q.set("kind", params.kind);
+  if (params?.q) q.set("q", params.q);
   const qs = q.toString();
   return apiFetch<PageResult<ModerationCoverItem>>(
     `/moderation/content/covers${qs ? `?${qs}` : ""}`,

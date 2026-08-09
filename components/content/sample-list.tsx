@@ -44,6 +44,7 @@ export function SampleList({ items }: SampleListProps) {
               <p className="truncate text-sm font-medium">{t.title}</p>
               <p className="truncate text-xs text-muted-foreground">
                 {t.artist.displayName}
+                {t.album ? ` · ${t.album.title}` : ""}
                 {t.price == null ? " · Gratuit" : ` · ${t.price.toFixed(2)} €`}
                 {` · ${t.genre}`}
               </p>
