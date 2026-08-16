@@ -3,9 +3,11 @@ import {
   Bell,
   Flag,
   Headphones,
+  IdCard,
   KeyRound,
   Lock,
   ShoppingCart,
+  UserPlus,
   Users,
 } from "lucide-react";
 
@@ -14,28 +16,38 @@ import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
 import {
   getSalesStats,
+  getSignupStats,
+  listArtistKyc,
   listLoginAttempts,
   listLoginLocks,
   listNotifications,
   listReports,
-  listUsers,
 } from "@/lib/api/moderation";
 
 export default async function DashboardHomePage() {
-  const [reports, attempts, locks, users, sales, notifications] =
-    await Promise.all([
-      listReports({ limit: 20 }),
-      listLoginAttempts({ limit: 15, page: 1 }),
-      listLoginLocks({ limit: 15, page: 1 }),
-      listUsers({ limit: 15, page: 1 }),
-      getSalesStats(),
-      listNotifications({ limit: 30 }),
-    ]);
+  const [
+    reports,
+    attempts,
+    locks,
+    sales,
+    signupStats,
+    notifications,
+    kycPending,
+  ] = await Promise.all([
+    listReports({ limit: 20 }),
+    listLoginAttempts({ limit: 15, page: 1 }),
+    listLoginLocks({ limit: 15, page: 1 }),
+    getSalesStats(),
+    getSignupStats(),
+    listNotifications({ limit: 30 }),
+    listArtistKyc({ status: "PENDING" }).catch(() => ({ items: [] })),
+  ]);
 
   const openReports = reports.items.filter(
     (r) => r.status === "OPEN" || r.status === "REVIEWING",
   ).length;
   const failedAttempts = attempts.items.filter((a) => !a.success).length;
+  const pendingKyc = kycPending.items.length;
   const unreadAlerts = notifications.items.filter(
     (n) =>
       !n.readAt &&
@@ -75,7 +87,7 @@ export default async function DashboardHomePage() {
         </div>
       ) : null}
 
-      <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <StatCard
           title="Alertes non lues"
           value={unreadAlerts}
@@ -84,11 +96,25 @@ export default async function DashboardHomePage() {
           icon={Bell}
         />
         <StatCard
+          title="KYC en attente"
+          value={pendingKyc}
+          hint="Dossiers manuels à revoir"
+          accent="ember"
+          icon={IdCard}
+        />
+        <StatCard
           title="Utilisateurs"
-          value={users.total}
-          hint={`${users.totalPages} page${users.totalPages > 1 ? "s" : ""}`}
+          value={signupStats.totals.all}
+          hint={`+${signupStats.totals.today} aujourd’hui · +${signupStats.totals.week} sem. · +${signupStats.totals.month} mois`}
           accent="violet"
           icon={Users}
+        />
+        <StatCard
+          title="Inscriptions (aujourd’hui)"
+          value={signupStats.totals.today}
+          hint={`${signupStats.totals.week} cette semaine · ${signupStats.totals.month} ce mois`}
+          accent="violet"
+          icon={UserPlus}
         />
         <StatCard
           title="Ventes (aujourd’hui)"
@@ -130,6 +156,14 @@ export default async function DashboardHomePage() {
           >
             <Bell className="size-4" />
             Alertes
+          </Button>
+          <Button
+            variant="outline"
+            render={<Link href="/kyc" />}
+            nativeButton={false}
+          >
+            <IdCard className="size-4" />
+            KYC
           </Button>
           <Button
             variant="outline"

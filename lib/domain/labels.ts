@@ -1,4 +1,6 @@
 import type {
+  ArtistKycDocType,
+  ArtistKycStatus,
   ContentReviewOutcome,
   ReportReason,
   ReportSanction,
@@ -68,6 +70,18 @@ export const USER_STATUS_LABELS: Record<UserStatus, string> = {
   ACTIVE: "Actif",
   RESTRICTED: "Accès limité",
   BANNED: "Suspendu",
+};
+
+export const ARTIST_KYC_STATUS_LABELS: Record<ArtistKycStatus, string> = {
+  PENDING: "En attente",
+  RESTRICTED: "Refusé",
+  VERIFIED: "Validé",
+};
+
+export const ARTIST_KYC_DOC_LABELS: Record<ArtistKycDocType, string> = {
+  ID_FRONT: "CNI — recto",
+  ID_BACK: "CNI — verso",
+  SELFIE: "Selfie",
 };
 
 export function labelLoginReason(reason: string | null): string {

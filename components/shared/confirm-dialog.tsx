@@ -27,6 +27,9 @@ type ConfirmDialogProps = {
   triggerVariant?: "default" | "outline" | "destructive" | "secondary" | "ghost";
   noteLabel?: string;
   notePlaceholder?: string;
+  /** Note obligatoire (ex. motif de refus KYC). */
+  noteRequired?: boolean;
+  noteMinLength?: number;
   /** Select obligatoire si fourni (ex. sanction). */
   selectLabel?: string;
   selectOptions?: ConfirmSelectOption[];
@@ -45,6 +48,8 @@ export function ConfirmDialog({
   triggerVariant = "outline",
   noteLabel,
   notePlaceholder,
+  noteRequired = false,
+  noteMinLength = 0,
   selectLabel,
   selectOptions,
   selectRequired = false,
@@ -139,8 +144,24 @@ export function ConfirmDialog({
                 return;
               }
               startTransition(async () => {
+                const trimmedNote = noteLabel ? note.trim() : undefined;
+                if (noteRequired) {
+                  if (!trimmedNote) {
+                    setError("Indique un motif");
+                    return;
+                  }
+                  if (
+                    noteMinLength > 0 &&
+                    trimmedNote.length < noteMinLength
+                  ) {
+                    setError(
+                      `Le motif doit contenir au moins ${noteMinLength} caractères`,
+                    );
+                    return;
+                  }
+                }
                 const result = await onConfirm({
-                  note: noteLabel ? note.trim() || undefined : undefined,
+                  note: trimmedNote || undefined,
                   selectValue: selectOptions?.length ? selectValue : undefined,
                 });
                 if (!result.ok) {

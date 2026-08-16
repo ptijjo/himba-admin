@@ -3,12 +3,14 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  approveArtistKyc,
   createContentReview,
   deleteAlbum,
   deleteTrack,
   deleteUser,
   markAllNotificationsRead,
   markNotificationRead,
+  rejectArtistKyc,
   unlockLogin,
   updateReportStatus,
   updateUser,
@@ -192,6 +194,49 @@ export async function createContentReviewAction(input: {
     return {
       ok: false,
       message: e instanceof Error ? e.message : "Contrôle impossible",
+    };
+  }
+}
+
+export async function approveArtistKycAction(
+  artistId: string,
+): Promise<ActionResult> {
+  try {
+    await approveArtistKyc(artistId);
+    revalidatePath("/kyc");
+    revalidatePath(`/kyc/${artistId}`);
+    revalidatePath("/utilisateurs");
+    revalidatePath("/");
+    return { ok: true };
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof Error ? e.message : "Validation KYC impossible",
+    };
+  }
+}
+
+export async function rejectArtistKycAction(
+  artistId: string,
+  reason: string,
+): Promise<ActionResult> {
+  try {
+    const trimmed = reason.trim();
+    if (trimmed.length < 3) {
+      return {
+        ok: false,
+        message: "Le motif doit contenir au moins 3 caractères",
+      };
+    }
+    await rejectArtistKyc(artistId, trimmed);
+    revalidatePath("/kyc");
+    revalidatePath(`/kyc/${artistId}`);
+    revalidatePath("/");
+    return { ok: true };
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof Error ? e.message : "Refus KYC impossible",
     };
   }
 }

@@ -16,7 +16,7 @@ alwaysApply: true
 
 ```
 app/(auth)/login/
-app/(dashboard)/          # signalements, login-attempts, locks, users, ventes, analytics
+app/(dashboard)/          # signalements, kyc, locks, users, ventes, controles…
 components/ui/            # shadcn uniquement
 components/{domain}/      # métier réutilisable (reports, auth, charts, …)
 lib/api/                  # clients serveur → himba-api

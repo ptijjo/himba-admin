@@ -34,4 +34,4 @@ cookies().set('access_token', token, { httpOnly: true, secure: true, sameSite: '
 
 ## Actions sensibles
 
-- Unlock, ban/unban, dismiss/resolve report : **toujours** un `ConfirmDialog` avant exécution
+- Unlock, ban/unban, dismiss/resolve report, **valider / refuser KYC** : **toujours** un `ConfirmDialog` avant exécution

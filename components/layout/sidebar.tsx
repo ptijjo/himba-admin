@@ -6,6 +6,7 @@ import {
   Bell,
   Flag,
   Headphones,
+  IdCard,
   KeyRound,
   LayoutDashboard,
   Lock,
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/", label: "Vue d’ensemble", icon: LayoutDashboard },
   { href: "/alertes", label: "Alertes", icon: Bell },
+  { href: "/kyc", label: "KYC", icon: IdCard },
   { href: "/controles", label: "Contrôles", icon: Headphones },
   { href: "/utilisateurs", label: "Utilisateurs", icon: Users },
   { href: "/ventes", label: "Ventes", icon: ShoppingCart },

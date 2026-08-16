@@ -1,6 +1,39 @@
 export type UserRole = "LISTENER" | "ARTIST" | "ADMIN";
 export type UserStatus = "ACTIVE" | "RESTRICTED" | "BANNED";
 
+export type ArtistKycStatus = "PENDING" | "RESTRICTED" | "VERIFIED";
+export type ArtistKycDocType = "ID_FRONT" | "ID_BACK" | "SELFIE";
+
+export type ArtistKycListItem = {
+  id: string;
+  displayName: string;
+  kycStatus: ArtistKycStatus;
+  kycRejectReason: string | null;
+  manualKycSubmittedAt: string | null;
+  userId: string;
+  email: string;
+  username: string;
+  documentsCount: number;
+};
+
+export type ArtistKycDocument = {
+  docType: ArtistKycDocType;
+  mimeType: string;
+  createdAt: string;
+  signedUrl: string;
+};
+
+export type ArtistKycDetail = {
+  id: string;
+  displayName: string;
+  kycStatus: ArtistKycStatus;
+  kycRejectReason: string | null;
+  manualKycSubmittedAt: string | null;
+  email: string;
+  username: string;
+  documents: ArtistKycDocument[];
+};
+
 export type AuthUser = {
   id: string;
   username: string;
@@ -114,6 +147,26 @@ export type SalesStats = {
     daily: SalesPoint[];
     weekly: SalesPoint[];
     monthly: SalesPoint[];
+  };
+};
+
+export type SignupPoint = {
+  key: string;
+  label: string;
+  count: number;
+};
+
+export type SignupStats = {
+  totals: {
+    all: number;
+    today: number;
+    week: number;
+    month: number;
+  };
+  series: {
+    daily: SignupPoint[];
+    weekly: SignupPoint[];
+    monthly: SignupPoint[];
   };
 };
 

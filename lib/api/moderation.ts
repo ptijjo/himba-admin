@@ -19,6 +19,10 @@ import type {
   ReportStatus,
   SaleListItem,
   SalesStats,
+  SignupStats,
+  ArtistKycDetail,
+  ArtistKycListItem,
+  ArtistKycStatus,
   UserRole,
   UserStatus,
 } from "@/lib/api/types";
@@ -121,6 +125,10 @@ export function deleteUser(id: string) {
 
 export function getSalesStats() {
   return apiFetch<SalesStats>("/moderation/sales/stats");
+}
+
+export function getSignupStats() {
+  return apiFetch<SignupStats>("/moderation/users/stats");
 }
 
 export function listSales(params?: { page?: number; limit?: number }) {
@@ -243,5 +251,35 @@ export function listContentReviews(params?: {
   const qs = q.toString();
   return apiFetch<PageResult<ContentReviewItem>>(
     `/moderation/content/reviews${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export function listArtistKyc(params?: { status?: ArtistKycStatus }) {
+  const q = new URLSearchParams();
+  if (params?.status) q.set("status", params.status);
+  const qs = q.toString();
+  return apiFetch<{ items: ArtistKycListItem[] }>(
+    `/moderation/artists/kyc${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export function getArtistKyc(artistId: string) {
+  return apiFetch<ArtistKycDetail>(`/moderation/artists/${artistId}/kyc`);
+}
+
+export function approveArtistKyc(artistId: string) {
+  return apiFetch<{ ok: boolean }>(
+    `/moderation/artists/${artistId}/kyc/approve`,
+    { method: "POST" },
+  );
+}
+
+export function rejectArtistKyc(artistId: string, reason: string) {
+  return apiFetch<{ ok: boolean }>(
+    `/moderation/artists/${artistId}/kyc/reject`,
+    {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    },
   );
 }

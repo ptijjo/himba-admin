@@ -31,6 +31,13 @@ alwaysApply: true
 - Stream payant : bypass rôle `ADMIN`
 - Covers : tirage dédié ; retrait cover sans supprimer le titre/album
 
+## KYC manuel artistes (UEMOA)
+
+- File **KYC** : dossiers `kycMethod = MANUAL` déjà soumis (`manualKycSubmittedAt`)
+- Docs : `ID_FRONT` (CNI recto), `ID_BACK` (verso optionnel), `SELFIE` — URLs signées R2 (~2 min)
+- Actions : `POST .../kyc/approve` → `VERIFIED` + rôle `ARTIST` ; `POST .../kyc/reject` + motif → `RESTRICTED`
+- Toujours un `ConfirmDialog` avant valider / refuser
+
 ## Locks ≠ ban
 
 | Concept | Mécanisme | Action admin |
